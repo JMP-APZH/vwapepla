@@ -363,6 +363,15 @@ if len({a["id"] for a in acts}) != len(acts):
     errors.append("ctm_acts: duplicate ids")
 print(f"acts: {sum(a['body'] == 'assemblee' for a in acts)} délibérations, "
       f"{sum(a['body'] == 'conseil_executif' for a in acts)} arrêtés délibérés, {sum(a['number'] is None for a in acts)} without number")
+# The Presidents' orders (sprint 7): built and reported only. Not in ctm_acts until a migration widens its `body` check
+# (JM's go); written to data/build/ctm/ctm_president_acts.json, which is not in tables.py, so it cannot be loaded.
+president_acts = []
+for ds in ("ctm-arretes-president-ce", "ctm-arretes-president-assemblee"):
+    if ds in MANIFEST:
+        president_acts += build_acts(ds, records(ds), sid(ds))
+print(f"President's orders: {sum(a['body'] == 'president_ce' for a in president_acts)} (Conseil exécutif), "
+      f"{sum(a['body'] == 'president_assemblee' for a in president_acts)} (Assemblée), "
+      f"{sum(a['number'] is None for a in president_acts)} without number")
 
 # --- comptes administratifs of the main budget, as voted (PDF text layer, pages C1 / C2) ------------------------------
 import pymupdf  # noqa: E402
@@ -428,6 +437,7 @@ out = {"sources": sources, "institutions": institutions, "bodies": bodies, "seat
        "ctm_list_members": sorted(list_members, key=lambda l: l["id"]),
        "ctm_section_members": sorted(section_members, key=lambda s: (s["term_id"], s["person_id"])),
        "ctm_functional_actuals": functional, "ctm_acts": sorted(acts, key=lambda a: a["id"]),
+       "ctm_president_acts": sorted(president_acts, key=lambda a: a["id"]),
        "ctm_ca_lines": sorted(ca_lines, key=lambda c: (c["year"], c["line_key"])),
        "ctm_forecast_documents": sorted(forecast_docs, key=lambda d: d["id"]),
        "ctm_forecast_figures": sorted(forecast_figures, key=lambda f: (f["document_id"], f["line_key"])),
