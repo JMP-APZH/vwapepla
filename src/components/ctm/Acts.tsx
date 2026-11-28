@@ -5,6 +5,11 @@ import { int } from "@/lib/core/format";
 import { byNumberDesc, countsByYear, type Act, type Body } from "@/lib/ctm/acts";
 import { ctm } from "@/i18n";
 
+export const BODY_LABEL: Record<Body, string> = {
+  assemblee: ctm.actsBodyAssemblee.fr, conseil_executif: ctm.actsBodyExecutif.fr,
+  president_ce: ctm.actsBodyPresidentCe.fr, president_assemblee: ctm.actsBodyPresidentAssemblee.fr,
+};
+
 export function ActRow({ a, showBody = false }: { a: Act; showBody?: boolean }) {
   return (
     <li className="py-1.5 text-sm">
@@ -14,7 +19,7 @@ export function ActRow({ a, showBody = false }: { a: Act; showBody?: boolean }) 
       </a>
       {showBody && (
         <span className="ml-1.5 text-xs text-slate-500">
-          · {a.body === "assemblee" ? ctm.actsBodyAssemblee.fr : ctm.actsBodyExecutif.fr}
+          · {BODY_LABEL[a.body]}
         </span>
       )}
     </li>

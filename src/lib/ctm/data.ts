@@ -8,6 +8,7 @@ import { AMENDMENTS, type ForecastDoc, type ForecastFigure } from "./forecast";
 import type { FunctionalRow } from "./functions";
 import type { Commune, CommuneOctroi, OctroiAct, OctroiFigure } from "./octroi";
 import type { ElectoralList, ListMember, MandateRow, SectionRow } from "./people";
+import type { PortfolioRow } from "./portfolios";
 
 // CTM domain (B3): typed, cached reads of the ctm_* tables and the CTM's core rows. Data changes a few times a year
 // (DGFiP balances, RNE updates): cached for days and pre-rendered; a redeploy or revalidateTag("data") refreshes it.
@@ -88,7 +89,7 @@ export async function getFunctional(): Promise<FunctionalRow[]> {
   ) as FunctionalRow[];
 }
 
-/** Acts of both bodies as indexed from the CTM's website (about 6,100 rows: paged). */
+/** Acts of both bodies and the Presidents' orders as indexed from the CTM's website (about 10,000 rows: paged). */
 export async function getActs(): Promise<Act[]> {
   "use cache";
   cacheLife("days");
@@ -157,4 +158,17 @@ export async function getOctroi(): Promise<{
   ) as Act[];
   return { kinds: k, figures: check(figures, "ctm_octroi_figures") as OctroiFigure[], acts,
            communes: check(communes, "com_communes") as Commune[], rows: check(rows, "com_actuals") as CommuneOctroi[] };
+}
+
+/** Délégations and designations of elected members, read from the Presidents' orders (ctm_portfolios, sprint 8). */
+export async function getPortfolios(): Promise<PortfolioRow[]> {
+  "use cache";
+  cacheLife("days");
+  cacheTag("data");
+  return check(
+    await supabase.from("ctm_portfolios")
+      .select("id,person_id,seat_id,kind,label_fr,competence_tags,start_date,end_date,act_number,source_url,source_id,checked")
+      .order("start_date"),
+    "ctm_portfolios",
+  ) as PortfolioRow[];
 }

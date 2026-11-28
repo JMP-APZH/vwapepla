@@ -1,7 +1,12 @@
 // Acts of the Assemblée (délibérations) and of the Conseil exécutif (arrêtés délibérés), as indexed from the CTM's
 // website (pure, tested). No session date, no vote, no topic: not in the index. Private individuals' names are masked.
 
-export type Body = "assemblee" | "conseil_executif";
+export const BODIES = ["assemblee", "conseil_executif", "president_ce", "president_assemblee"] as const;
+export type Body = (typeof BODIES)[number];
+
+export function isBody(v: string): v is Body {
+  return (BODIES as readonly string[]).includes(v);
+}
 export type Act = { id: string; body: Body; number: string | null; year: number | null; title: string; page_url: string; source_id: string };
 
 /** Accents removed, lower case: "Délib" and "delib" match the same query. */
@@ -9,10 +14,10 @@ export function fold(s: string): string {
   return s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 }
 
-/** Sort key of an act number 'YY-NNN-K' (numeric, so 26-90-1 comes before 26-276-1). */
+/** Sort key of an act number: 'YY-NNN-K' (numeric, so 26-90-1 comes before 26-276-1), 'YY-PCE-N', 'YYYY-PAM-NN'. */
 function key(a: Act): [number, number, number] {
-  const m = a.number?.match(/^(\d{2})-(\d{1,4})-(\d+)$/);
-  return m ? [Number(m[1]), Number(m[2]), Number(m[3])] : [a.year ?? 0, -1, -1];
+  const m = a.number?.match(/^(?:\d{2})?(\d{2})-(?:PCE-|PAM-)?(\d{1,4})(?:-(\d+))?$/);
+  return m ? [Number(m[1]), Number(m[2]), Number(m[3] ?? 0)] : [(a.year ?? 0) % 100, -1, -1];
 }
 
 /** Most recent first, by act number (the index has no session date). */
@@ -34,7 +39,7 @@ export function parseQuery(sp: { q?: string | string[]; organe?: string | string
   const one = (v?: string | string[]) => (Array.isArray(v) ? v[0] : v) ?? "";
   const body = one(sp.organe);
   const year = Number(one(sp.annee));
-  return { q: one(sp.q).trim().slice(0, 100), body: body === "assemblee" || body === "conseil_executif" ? body : null,
+  return { q: one(sp.q).trim().slice(0, 100), body: isBody(body) ? body : null,
            year: Number.isInteger(year) && year >= 2000 && year <= 2100 ? year : null };
 }
 

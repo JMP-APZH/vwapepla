@@ -368,6 +368,43 @@ JOBS += [file_job("octroi", ds, f"{SITE}/?wpdmdl={wpdm}", f"Délibération n° {
                   "Collectivité Territoriale de Martinique", "Octroi de mer decisions of the Assemblée (page /ctm/octroi-de-mer).",
                   licence=NO_LICENCE, ext="pdf") for ds, delib, wpdm, slug, title in OCTROI]
 
+# Délégations and designations of elected members by the Presidents (sprint 8, ctm_portfolios), found in the orders'
+# index on 28 Nov 2026 (titles naming a CTM councillor). Read by hand into data/ctm/portfolios.yaml.
+# (order number, wpdm id, download page slug). The index starts in 2023: the July 2021 délégations are not online.
+PORTFOLIO_ACTS = [
+    ("25-PCE-325", 21551, "25-pce-325-portant-delegation-de-fonction-a-m-fernand-bruno-odonnat-domaine-de-lamenagement-du-developpement-durable-des-transports-de-la-transition-energetique-et-des-grands-travaux"),
+    ("25-PCE-1374", 27612, "25-pce-1374-portant-delegation-de-fonction-et-de-signature-a-m-arnaud-rene-corail-dans-le-cadre-de-la-gestion-des-ressources-humaine"),
+    ("26-PCE-336", 29864, "2026-pce-336"),
+    ("26-PCE-337", 29866, "2026-pce-337-portant-delegation-de-fonction-et-de-signature-a-monsieur-arnaud-rene-corail"),
+    ("26-PCE-847", 32060, "2026-pce-847-portant-delegation-de-la-presidence-de-la-seance-du-conseil-executif-a-monsieur-fernand-odonnat"),
+    ("26-PCE-1008", 32850, "26-pce-1008-portant-designation-de-m-fernand-odonnat-au-sein-du-comite-de-pilotage-du-reseau-energiles"),
+    ("26-PCE-827", 32017, "26-pce-827-portant-designation-de-monsieur-alexandre-ventadour-en-qualite-de-president-du-comite-martiniquais-du-tourisme"),
+    ("26-PCE-792", 31762, "26-pce-792-portant-confirmation-de-m-jean-claude-ecanvil-dans-la-fonction-de-president-du-conseil-dadministration-du-service-territorial-dincendie-et-de-secours"),
+    ("25-PCE-1394", 27687, "25-pce-1394-portant-designation-de-monsieur-nicaise-monrose-au-sein-du-copil-du-comite-local-ifrecor"),
+    ("25-PCE-369", 21713, "25-pce-369-portant-designation-de-mme-severine-termon-au-sein-d-la-commission-adhoc-valorisation-du-patrimoine"),
+    ("25-PCE-297", 21449, "25-pce-297-portant-designation-de-m-arnaud-rene-corail-pour-representer-le-president-du-conseil-executif-au-sein-du-conseil-dadministration-de-martinique-transport"),
+    ("24-PCE-1082", 19109, "24-pce-1082-donnant-mandat-a-mme-sandra-casanova-pour-representer-le-pce-aux-reunions-de-laec"),
+    ("24-PCE-1081", 19095, "24-pce-1081-donnant-mandat-a-mme-patricia-telle-pour-representer-le-pce-aux-reunions-de-loeco"),
+    ("2025-PAM-05", 23208, "arrete-n2025-pam-05-delegation-de-signature-aux-vice-presidents"),
+]
+JOBS += [file_job("portfolios", f"ctm-arrete-{number.lower()}", f"{SITE}/?wpdmdl={wpdm}", f"Arrêté n° {number}",
+                  f"{SITE}/download/{slug}/", "Collectivité Territoriale de Martinique",
+                  "Délégation or designation of an elected member (ctm_portfolios), read by hand.",
+                  licence=NO_LICENCE, ext="pdf") for number, wpdm, slug in PORTFOLIO_ACTS]
+
+# Changes to the composition during the term, read by hand into data/ctm/composition.yaml (sprint 8, 28 Nov 2026).
+# (job id, délibération, wpdm id, download page slug, title).
+COMPOSITION = [
+    ("ctm-delib-25-28-1", "25-28-1", 21428, "delib-n25-28-1-election-pour-le-remplacement-conseiller-executif-odonnat",
+     "élection pour le remplacement d'un conseiller exécutif"),
+    ("ctm-delib-25-104-1", "25-104-1", 23206, "delib-n25-104-1-renouvellement-bureau-assemblee-vice-presidents",
+     "renouvellement du Bureau de l'Assemblée, élection des vice-présidents"),
+]
+JOBS += [file_job("composition", ds, f"{SITE}/?wpdmdl={wpdm}", f"Délibération n° {delib} — {title}",
+                  f"{SITE}/download/{slug}/", "Collectivité Territoriale de Martinique",
+                  "Change to the composition of the Conseil exécutif or the Bureau during the term.",
+                  licence=NO_LICENCE, ext="pdf") for ds, delib, wpdm, slug, title in COMPOSITION]
+
 # Not archived (5 Nov 2026): the convocation decrees 2015-939 and 2021-483 and the loi 2021-191 (end of the 2021 term,
 # March 2028). Their copies on prefecture sites answer HTTP 401 to scripted downloads; to add from Légifrance.
 # Election dates come from the Ministry datasets (description of the 2015 round-2 file: "… du 13 décembre 2015").
