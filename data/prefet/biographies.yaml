@@ -5,11 +5,12 @@
 # Checked on 5 Nov 2026 for the six current holders: only the préfet's biography states a place of birth.
 #   No place stated: Aurélien ADAM, Philémon PERROT, Virginie AVEROUS, Véronique MOREAU, David URSULET.
 # Built into pref_person_facts by scripts/prefet/build.py.
+# 28 Nov 2026: the préfecture site moved (Drupal); page addresses updated, préfet page re-read: same quote.
 
 retrieved: 2026-11-05
 source:
   title: Biographies officielles du corps préfectoral (site de la préfecture de la Martinique)
-  url: https://www.martinique.gouv.fr/Services-de-l-Etat/Prefecture-et-sous-prefectures/Prefecture-de-la-Martinique/Le-corps-prefectoral-et-les-directeurs-de-services
+  url: https://www.martinique.gouv.fr/services-de-letat/prefecture-et-sous-prefectures/prefecture-de-la-martinique/le-corps-prefectoral-et-les-directeurs-de-services
   credit: Préfecture de la Martinique, biographie officielle
 
 facts:
@@ -17,4 +18,4 @@ facts:
     fact: birthplace
     value: Vannes (Morbihan)
     quote: "Né le [date non reprise] à Vannes (Morbihan)"
-    source_page_url: https://www.martinique.gouv.fr/Services-de-l-Etat/Prefecture-et-sous-prefectures/Prefecture-de-la-Martinique/Le-corps-prefectoral-et-les-directeurs-de-services/Le-Prefet-de-la-Martinique
+    source_page_url: https://www.martinique.gouv.fr/services-de-letat/prefecture-et-sous-prefectures/prefecture-de-la-martinique/le-corps-prefectoral-et-les-directeurs-de-services/le-prefet-de-la-martinique
