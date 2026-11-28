@@ -1,0 +1,123 @@
+# RAA 2016–2020: the Sommaire heading above each act is one whole line, without « / » (« DEAL », « ARS »,
+# « PREFECTURE MARTINIQUE - CABINET/BRE »), so acts.WHOLE_SERVICE (made for the « issuer / service » headings of 2021+)
+# dropped them all. Each heading below was reviewed (28 Nov 2026) and is shown as published, except the fixes.
+# A 2016–2020 heading in no list stops the build, so a new one is always reviewed. Counts = acts, for review only.
+
+accepted:
+  - "ARS"  # 903
+  - "DEAL"  # 702
+  - "DEAL MARTINIQUE"  # 487
+  - "PREFECTURE MARTINIQUE - CABINET/BRE"  # 477
+  - "Agence Régionale de la Santé"  # 442
+  - "Pôle Développement Rural, Foncier, Forêt -DAAF"  # 396
+  - "DIECCTE"  # 259
+  - "Direction Régionale des Finances Publiques de la Martinique"  # 246
+  - "PREFECTURE MARTINIQUE - DLAL/DIRECTION"  # 185
+  - "PREFECTURE MARTINIQUE"  # 174
+  - "DIRECTION DE LA MER DE LA MARTINIQUE"  # 174
+  - "SATPN"  # 164
+  - "PREFECTURE MARTINIQUE - BREC"  # 152
+  - "Direction de la Mer"  # 140
+  - "DAC MARTINIQUE"  # 136
+  - "DAAF"  # 119
+  - "PREFECTURE MARTINIQUE - DLAL/BRE"  # 117
+  - "PREFECTURE MARTINIQUE - SIDPC"  # 106
+  - "PREFECTURE MARTINIQUE - BUREAU DE LA REGLEMENTATION"  # 97
+  - "PREFECTURE MARTINIQUE - SGAR"  # 96
+  - "Direction de la Mer -DM-"  # 95
+  - "PRÉFECTURE"  # 95
+  - "SOUS-PREFECTURE DE TRINITE"  # 91
+  - "PREFECTURE MARTINIQUE - DRCI /BREC"  # 88
+  - "PREFECTURE MARTINIQUE - DRHM/BRH"  # 85
+  - "PREFECTURE MARTINIQUE - DLP"  # 83
+  - "PREFECTURE MARTINIQUE - BCBDE"  # 83
+  - "PREFECTURE MARTINIQUE - DRCI/BREC"  # 82
+  - "PRÉFECTURE de la MARTINIQUE"  # 79
+  - "Sous-Préfecture du MARIN"  # 75
+  - "DÉAL"  # 68
+  - "Centre pénitentiaire de DUCOS"  # 66
+  - "Direction de la Jeunesse des Sports et de la Cohésion Sociale de Martinique"  # 62
+  - "DRJSCS"  # 61
+  - "SOUS-PREFECTURE DU MARIN"  # 57
+  - "ARS Martinique"  # 56
+  - "DRFIP"  # 55
+  - "Direction de la Jeunesse des sports et de la cohésion sociale"  # 52
+  - "Service Départemental d'Incendie et de Secours"  # 48
+  - "PREFECTURE"  # 47
+  - "Préfecture"  # 47
+  - "Rectorat - Académie Martinique"  # 47
+  - "PREFECTURE MARTINIQUE - DALI"  # 45
+  - "Direction des affaires Culturelles (DAC)"  # 45
+  - "Préfecture de la Martinique"  # 44
+  - "PREFECTURE MARTINIQUE -CABINET"  # 41
+  - "Sous Préfecture de la Trinité"  # 41
+  - "Direction de l'Alimentation, de l'Agriculture et de la Forêt"  # 41
+  - "PREFECTURE DE LA MARTINIQUE"  # 37
+  - "Agence régionale de la santé"  # 37
+  - "Rectorat Académie de la Martinique"  # 36
+  - "Direction Jeunesse, Sports, Cohésion Sociale Martinique"  # 27
+  - "Sous-Préfecture de Trinité"  # 26
+  - "PREFECTURE -DALI"  # 26
+  - "Direction de l'Environnement, de l'Aménagement et du logement"  # 25
+  - "PRÉFECTURE MARTINIQUE- EMIZA"  # 24
+  - "Conseil national des activités privées de sécurité (CNAPS)"  # 23
+  - "PREFECTURE MARTINIQUE - BRH"  # 22
+  - "DIRECTION DES AFFAIRES CULTURELLES -DAC"  # 22
+  - "PREFECTURE MARTINIQUE - DCRI/BRGEC"  # 17
+  - "Direction de la Jeunesse, des Sports et de la Cohésion Sociale - DJSCS"  # 17
+  - "DIRECTION REGIONALE DES FINANCES PUBLIQUES DE LA MARTINIQUE"  # 16
+  - "SOUS-PREFECTURE ST PIERRE"  # 14
+  - "PREFECTURE MARTINIQUE - CABINET/ SIDPC"  # 14
+  - "Direction Intérrégionales des Douanes"  # 13
+  - "PREFECTURE MARTINIQUE - BRGEC"  # 13
+  - "PREFECTURE MARTINIQUE - EMIZA"  # 11
+  - "Direction de l'alimentation, de l'agriculture et de la forêt"  # 11
+  - "PREFECTURE-DLP"  # 10
+  - "PREFECTURE MARTINIQUE -DLP"  # 10
+  - "Direction Interrégionales des Douanes Antilles-Guyane"  # 10
+  - "Sous-Préfecture du Marin"  # 9
+  - "PREFECTURE MARTINIQUE - DRCI/CERT"  # 9
+  - "Centre Hospitalier Universitaire de la Martinique - CHU"  # 9
+  - "Direction Territoriale de la Protection Judiciaire de la Jeunesse de Martinique"  # 8
+  - "PREFECTURE MARTINIQUE - DALI/BCL"  # 8
+  - "Direction Régionale des Finacnes Publiques de la Martinique"  # 8
+  - "PREFECTURE MARTINIQUE - DLAL/PJD"  # 8
+  - "DEAL - SPEB"  # 7
+  - "PREFECTURE-DAT"  # 7
+  - "PREFECTURE MARTINIQUE - DLAL/BCLI"  # 7
+  - "Conseil National des Activités Privées de Sécurité (CNAPS)"  # 7
+  - "PREFECTURE-BUREAU DE LA SECURITE INTERIEUR"  # 6
+  - "PREFECTURE MARTINIQUE - DCRI/BREGC"  # 6
+  - "PRÉFECTURE de la MARTINIQUE/DLAL/PJD"  # 6
+  - "Direction de la Jeunesse des sports et de la cohésion sociale de Martinique"  # 5
+  - "Direction de la Sécurité de l'Aviation Civile"  # 5
+  - "Direction de la mer (DM))"  # 4
+  - "PREFECTURE MARTINIQUE - BOPB"  # 4
+  - "PREFECTURE MARTINIQUE - BRHM"  # 4
+  - "Commandement de la gendarmerie de Martinique"  # 4
+  - "Direction Interrégionale des douanes Antilles-Guyane"  # 4
+  - "PREFECTURE MARTINIQUE - PFRH"  # 4
+  - "Direction des affaires locales et interministérielles"  # 3
+  - "PREFECTURE MARTINIQUE - DCRI/BREC"  # 3
+  - "PREFECTURE MARTINIQUE - DRHM/BRU"  # 3
+  - "PREFECTURE DE LA MARTINIQUE - DLAL/BCLI"  # 3
+  - "Etablissement Français du Sang"  # 3
+  - "PREFECTURE MARTINIQUE - DALI/PAJ"  # 2
+  - "PREFECTURE MARTINIQUE - DRCI/BRGEC"  # 2
+  - "PREFECTURE MARTINIQUE - DCRI/BMI"  # 2
+  - "PREFECTURE MARTINIQUE - DRCI/BMI"  # 2
+  - "AVIATION CIVILE"  # 1
+  - "Office National des Anciens Combattant"  # 1
+  - "PREFECTURE DE LA MARTINIQUE - DALI/BCL"  # 1
+  - "PREFECTURE MARTINIQUE - CABINET/ BPOP"  # 1
+
+# Kept with a cut: published heading -> shown
+fixed:
+  "PREFECTURE MARTINIQUE - DALI -": "PREFECTURE MARTINIQUE - DALI"  # 1
+
+# Not a service name: no service shown
+dropped:
+  "et de l’immigration": "end of a wrapped heading"  # 4
+  "la Martinique)": "end of a wrapped heading"  # 5
+  "BCLI": "bare office name, probably the end of a wrapped « … DLAL/ BCLI »"  # 4
+  "autorité. (2 pages) Page 6": "piece of an act title"  # 1

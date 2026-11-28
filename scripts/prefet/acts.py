@@ -4,6 +4,9 @@ published title and a link to its page in the bulletin.
 """
 import re
 import unicodedata
+from pathlib import Path
+
+import yaml
 
 from raa import bulletin_number, current_pdf_url  # scripts/prefet/raa.py
 
@@ -55,6 +58,22 @@ def service(s):
     return s if WHOLE_SERVICE.match(s) else None
 
 
+# 2016–2020 Sommaires print one whole line per heading, without « / »: a reviewed list decides instead of WHOLE_SERVICE.
+ONE_LINE_YEARS = range(2016, 2021)
+_REVIEWED = yaml.safe_load((Path(__file__).resolve().parents[2] / "data" / "prefet" / "raa_services_2016_2020.yaml")
+                           .read_text(encoding="utf-8"))
+
+
+def service_one_line(s):
+    """-> (service or None, reviewed?)"""
+    s = (s or "").strip()
+    if s in _REVIEWED["accepted"]:
+        return s, True
+    if s in _REVIEWED["fixed"]:
+        return _REVIEWED["fixed"][s], True
+    return None, s in _REVIEWED["dropped"]
+
+
 def build_acts(rows_by_year):
     """{year: raw rows} -> (pref_acts rows, errors). The same act can be published in two bulletins (rectified
     edition): one row per (act, bulletin), so both stay traceable."""
@@ -73,8 +92,15 @@ def build_acts(rows_by_year):
             if not re.fullmatch(r"\d{4}-\d{4}", r["bulletin"] or ""):  # the counts view reads the year from it
                 errors.append(f"acts: {key}: bulletin number not read from the file name {r['bulletin']!r}")
                 continue
+            if int(year) in ONE_LINE_YEARS:
+                svc, reviewed = service_one_line(r["service"])
+                if not reviewed:
+                    errors.append(f"acts: {key}: heading {r['service']!r} not in data/prefet/raa_services_2016_2020.yaml")
+                    continue
+            else:
+                svc = service(r["service"])
             out.append({"id": key, "act_id": r["act_id"], "act_date": r["act_date"], "published": r["published"] or None,
-                        "bulletin": r["bulletin"], "service": service(r["service"]), "title": r["title"],
+                        "bulletin": r["bulletin"], "service": svc, "title": r["title"],
                         "pages": int(r["pages"]), "page": int(r["page"]), "pdf_url": current_pdf_url(r["pdf_url"]),
                         "theme": theme(r["title"]), "source_id": f"raa-{year}"})
     return out, errors
