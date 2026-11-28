@@ -24,8 +24,19 @@ def mask_people(title):
 
 
 # The Presidents' orders: "26-PCE-1290 Portant …", "Arrêté n°2026-PAM-17 Collège …".
-PREFIX_PRESIDENT = re.compile(r"^\s*(arr[êe]t[ée])?\s*(n\s*°|n°|no)?\s*[0-9]{2,4}\s*-\s*(PCE|PAM)\s*-\s*[0-9]+\s*[-–:]?\s*",
-                              re.I)
+# Published in many spellings: "26-PCE-1290", "2026-PCE-337", "25PCE1342", "25PCE 758", "26-PCE184", "AD25PCE743", "nt26-PCE-146" (stray letters before the number).
+# Read at the start of the title only (a later number is usually an order being amended or repealed).
+PREFIX_PRESIDENT = re.compile(r"^\s*(arr[êe]t[ée])?\s*(n\s*°|n°|no)?\s*[A-Za-z]{0,3}\s*(?:20)?(?P<yy>[0-9]{2})\s*-?\s*(?P<kind>PCE|PAM)"
+                              r"\s*-?\s*(?P<n>[0-9]+)\s*[-–:]?\s*", re.I)
+
+
+def president_number(title):
+    """Canonical number of a President's order from its published title: "26-PCE-337", "2025-PAM-05"; None if absent."""
+    m = PREFIX_PRESIDENT.match(title)
+    if not m:
+        return None
+    kind = m["kind"].upper()
+    return f"{m['yy']}-PCE-{m['n']}" if kind == "PCE" else f"20{m['yy']}-PAM-{m['n']}"
 
 
 def act_year(number):
@@ -46,7 +57,7 @@ def build_acts(ds, rows, source_id):
     body = BODY[ds]
     out, seen = [], set()
     for r in rows:
-        number = r["numero"].strip() or None
+        number = president_number(r["titre"]) if body.startswith("president") else (r["numero"].strip() or None)
         key = f"{body}:{number}" if number else f"{body}:wpdm-{r['wpdm_id'] or r['page_url']}"
         if key in seen:  # the same number listed twice (e.g. corrected title): keep the first, with a suffix for the next
             key = f"{key}:{r['wpdm_id']}"
