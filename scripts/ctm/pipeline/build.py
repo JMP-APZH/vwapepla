@@ -18,6 +18,7 @@ from ca import LINES as CA_LINES, read_ca  # noqa: E402
 from sources import CA as CA_DOCS, FORECAST as FORECAST_DOCS  # noqa: E402
 from bp import LINES as BP_LINES, read_bp  # noqa: E402
 from octroi import classify as octroi_kinds, read_figures as octroi_figures_from  # noqa: E402
+from portfolios import read_portfolios  # noqa: E402
 from textes import validate as validate_texts  # noqa: E402
 from sources import NATURE_FONCTION  # noqa: E402  (yearly nature-fonction dataset ids)
 
@@ -413,6 +414,14 @@ octroi_figures = [{**{k: v for k, v in f.items() if k != "source_job"}, "source_
 print(f"octroi de mer: {len(octroi_acts)} acts of the Assemblée "
       f"({dict(collections.Counter(a['kind'] for a in octroi_acts))}), {len(octroi_figures)} transcribed figures")
 
+# --- portfolios (sprint 8): délégations and designations transcribed from the Presidents' orders. Built and reported
+# only: ctm_portfolios is not in tables.py until its migration is applied (JM's go).
+portfolios, portfolio_errors = read_portfolios(ROOT / "data" / "ctm" / "portfolios.yaml", MANIFEST, president_acts,
+                                               mandates, sid)
+errors += portfolio_errors
+print(f"portfolios: {len(portfolios)} rows ({dict(collections.Counter(p['kind'] for p in portfolios))}), "
+      f"{sum(p['checked'] for p in portfolios)} checked by JM")
+
 # --- legal framework: curated Légifrance links (no table: committed JSON imported by the pages) -----------------------
 legal_texts, legal_errors = validate_texts(ROOT / "data" / "ctm" / "textes.yaml")
 errors += legal_errors
@@ -438,6 +447,7 @@ out = {"sources": sources, "institutions": institutions, "bodies": bodies, "seat
        "ctm_section_members": sorted(section_members, key=lambda s: (s["term_id"], s["person_id"])),
        "ctm_functional_actuals": functional, "ctm_acts": sorted(acts, key=lambda a: a["id"]),
        "ctm_president_acts": sorted(president_acts, key=lambda a: a["id"]),
+       "ctm_portfolios": sorted(portfolios, key=lambda p: p["id"]),
        "ctm_ca_lines": sorted(ca_lines, key=lambda c: (c["year"], c["line_key"])),
        "ctm_forecast_documents": sorted(forecast_docs, key=lambda d: d["id"]),
        "ctm_forecast_figures": sorted(forecast_figures, key=lambda f: (f["document_id"], f["line_key"])),

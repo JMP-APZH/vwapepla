@@ -238,5 +238,31 @@ check("O3 actes octroi de mer présents dans ctm_acts", sum(a["act_id"] in known
 print("\nO1-O3 Octroi de mer: communes (B1 data, read-only), répartition, actes")
 print("\n".join(lines))
 
+# --- R11: portfolios (ctm_portfolios) against the mandates and the orders' index --------------------------------------
+lines = []
+ports = json.loads((BUILD / "ctm_portfolios.json").read_text(encoding="utf-8"))
+mands = json.loads((BUILD / "mandates.json").read_text(encoding="utf-8"))
+porders = {a["number"] for a in json.loads((BUILD / "ctm_president_acts.json").read_text(encoding="utf-8"))}
+
+
+def open_on(person, seat, day):
+    return any(m["person_id"] == person and m["seat_id"] == seat and m["start_date"] <= day
+               and (m["end_date"] is None or day <= m["end_date"]) for m in mands)
+
+
+check("R11 portefeuilles: mandat ouvert à la date de l'arrêté", sum(open_on(p["person_id"], p["seat_id"], p["start_date"])
+      for p in ports), len(ports), unit="n", tol=0, abs_tol=0)
+check("R11 portefeuilles: arrêté présent dans l'index des arrêtés des Présidents",
+      sum(p["act_number"] in porders for p in ports), len(ports), unit="n", tol=0, abs_tol=0)
+FAR = "9999-12-31"
+clash = [(a["id"], b["id"]) for i, a in enumerate(ports) for b in ports[i + 1:]
+         if a["kind"] == b["kind"] == "delegation_fonction" and a["person_id"] != b["person_id"]
+         and set(a["competence_tags"]) & set(b["competence_tags"])
+         and a["start_date"] <= (b["end_date"] or FAR) and b["start_date"] <= (a["end_date"] or FAR)]
+check("R11 portefeuilles: pas deux délégations de fonction en même temps sur un même domaine", len(clash), 0,
+      unit="n", tol=0, abs_tol=0)
+print("\nR11 Portefeuilles (arrêtés de délégation et de désignation)")
+print("\n".join(lines))
+
 print(f"\n{'All checks passed.' if not failed else f'{failed} check(s) FAILED.'}")
 sys.exit(1 if failed else 0)
