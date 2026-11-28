@@ -5,7 +5,11 @@ Terms loaded (cut-off, docs/branches/B2-DISCOVERY.md §1bis; earlier terms: JM, 
 the XIVth to XVIIth legislatures (since June 2012), senators of Martinique whose mandate ran on or after the
 October 2011 renewal. Activity (votes, amendments, questions, memberships) is kept only inside a mandate of the person.
 
-Deterministic and idempotent: same raw files -> same output. Run: python -I scripts/parlement/build.py
+Deterministic and idempotent: same raw files -> same output. Run: python -I scripts/parlement/build.py [--current-only]
+--current-only (weekly run, JM 28 Nov 2026): the closed legislatures' files are not read; scrutins, votes, amendments,
+questions and per-legislature gaps are built for the XVIIth only, and no row or source of a closed legislature is
+written (they stay online as loaded: scripts/parlement/scope.py). People, mandates and memberships come from current
+files and are built for every legislature, as in the full build.
 Checks (exit 1 on failure): row counts equal to the manifest; exactly 4 sitting deputies (circonscriptions 1-4) and
 2 sitting senators of Martinique, names and sex matching the RNE; one deputy per circonscription at any date of each
 legislature; every vote, amendment, question, membership points to a known person / scrutin / organe.
@@ -14,6 +18,7 @@ import collections, csv, datetime, html, json, pathlib, re, sys, unicodedata
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # our own code dir (python -I drops it)
 import votes  # noqa: E402
+import scope  # noqa: E402
 import yaml  # noqa: E402  PyYAML (data/parlement/*.yaml, as scripts/core/media.py)
 
 sys.stdout.reconfigure(encoding="utf-8")
@@ -25,6 +30,8 @@ errors = []
 AN_URL, SEN_URL = "https://www.assemblee-nationale.fr", "https://www.senat.fr"
 LEGS = ["14", "15", "16", "17"]  # AN legislatures loaded (XIVth: June 2012)
 CURRENT = "17"
+CURRENT_ONLY = "--current-only" in sys.argv
+BUILT_LEGS = list(scope.CURRENT_LEGS) if CURRENT_ONLY else LEGS  # legislatures whose own files are read
 ROMAN = {"14": "XIVe", "15": "XVe", "16": "XVIe", "17": "XVIIe"}
 SEN_SINCE = "2011-10-01"  # Sénat: mandates running on or after the 2011 renewal
 
@@ -69,7 +76,8 @@ def years(start, end):
 # --- sources -------------------------------------------------------------------------------------------------------
 sources = [{"id": ds, "title": m["title"], "url": m["url"], "dataset_page": m["dataset_page"],
             "licence": m["licence"], "credit": m["credit"], "retrieved": m["retrieved"], "sha256": m["sha256"],
-            "rows": m["rows"], "purpose": m["purpose"], "domain": "parlement"} for ds, m in sorted(MANIFEST.items())]
+            "rows": m["rows"], "purpose": m["purpose"], "domain": "parlement"} for ds, m in sorted(MANIFEST.items())
+           if not (CURRENT_ONLY and scope.closed(ds))]
 
 # --- core rows: the two chambers, one body per AN legislature -------------------------------------------------------------
 SEN_BODY = "senat-hemicycle"
@@ -303,8 +311,12 @@ def own_correction(raw_json, uid):
 texts, scrutins, vote_rows = {}, [], []
 counts = {leg: collections.Counter() for leg in LEGS}
 an_stats = {leg: collections.Counter() for leg in LEGS}
+if CURRENT_ONLY:  # closed legislatures, as loaded (their files are not read)
+    _closed = yaml.safe_load((ROOT / "data" / "parlement" / "closed_legislatures.yaml").read_text(encoding="utf-8"))
+    for leg, n in _closed["scrutins"].items():
+        an_stats[str(leg)]["scrutins"] = n
 selected = set()
-for leg in LEGS:
+for leg in BUILT_LEGS:
     sfx = f"-{leg}"
     dossiers = {d["uid"]: d for d in raw(f"an-dossiers{sfx}")}
     for s in raw(f"an-scrutins{sfx}-liste"):
@@ -421,8 +433,8 @@ for v in raw("senat-votes-972"):
 amendments = []
 # A legislature's amendments file the archive server would not deliver (manifest has no entry): skipped, stated as a gap
 # by Vwapepla ("pas encore chargés"), loaded at the next successful download. Never shown as zero.
-amend_missing = [leg for leg in LEGS if f"an-amendements-{leg}" not in MANIFEST]
-for leg in LEGS:
+amend_missing = [leg for leg in BUILT_LEGS if f"an-amendements-{leg}" not in MANIFEST]
+for leg in BUILT_LEGS:
     ds = f"an-amendements-{leg}"
     if leg in amend_missing:
         print(f"  {ds}: not downloaded (archive server), stated as a data gap")
@@ -468,7 +480,7 @@ for a in raw("senat-amendements-972"):
 
 # --- questions -------------------------------------------------------------------------------------------------------
 questions = []
-for leg in LEGS:
+for leg in BUILT_LEGS:
     for kind in ("ecrites", "orales", "gouvernement"):
         ds = f"an-questions-{kind}-{leg}"
         for q in raw(ds):
@@ -563,7 +575,7 @@ gap("an-votes-main-levee", "AN", "toutes législatures", "votes", "absent", "Vot
     "dans aucune donnée. Seuls les scrutins publics donnent la position de chaque député "
     f"({', '.join(f'{ROMAN[l]} : {fmt(an_stats[l]["scrutins"])}' for l in LEGS)}). "
     "« Pas de vote enregistré » ne veut donc pas dire absent.", "an-scrutins-17-liste")
-for leg in LEGS:
+for leg in BUILT_LEGS:
     st = an_stats[leg]
     period = f"{ROMAN[leg]} législature ({LEG_YEARS[leg]})"
     if st["no_dossier"]:
@@ -653,6 +665,13 @@ for pid in sorted(current_ids - set(latest)):
         "hatvp-declarations-972", person=pid)
 
 # --- checks --------------------------------------------------------------------------------------------------------------
+if CURRENT_ONLY:  # nothing written may touch a closed legislature's rows online
+    for t, rows in [("organes", organes.values()), ("memberships", memberships), ("texts", texts.values()),
+                    ("scrutins", scrutins), ("votes", vote_rows), ("amendments", amendments), ("questions", questions),
+                    ("gaps", gaps), ("details", details)]:
+        bad = sorted({r["source_id"] for r in rows if scope.closed(r["source_id"])})
+        if bad:
+            errors.append(f"--current-only: {t} rows from closed sources {bad}")
 for t, rows in [("memberships", memberships), ("votes", vote_rows), ("amendments", amendments), ("questions", questions),
                 ("declarations", declarations), ("interest items", interest_items), ("details", details)]:
     bad = [r for r in rows if r["person_id"] not in person_ids]
@@ -700,7 +719,7 @@ for name, rows in tables.items():
 
 by = lambda rows, f: dict(sorted(collections.Counter(f(r) for r in rows).items()))  # noqa: E731
 short = {p["id"]: p["last_name"] for p in persons.values()}
-for leg in LEGS:
+for leg in BUILT_LEGS:
     c = counts[leg]
     print(f"\nrule {votes.RULE}, {ROMAN[leg]}: {c['selected']} of {an_stats[leg]['scrutins']} AN scrutins selected; "
           f"a {c['a']}, b {c['b']}, c {c['c']}, d {c['d']}")

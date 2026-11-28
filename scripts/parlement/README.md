@@ -5,18 +5,24 @@ Owned by B2 (see `docs/branches/B2.md`, `docs/branches/B2-DISCOVERY.md` and CLAU
 ## Pipeline
 ```
 python -I scripts/core/download_sources.py --domain parlement --only <job>   # one job at a time, amendments last
-python -I scripts/parlement/build.py                                          # data/build/parlement/<table>.json + checks
+python -I scripts/parlement/build.py [--current-only]                         # data/build/parlement/<table>.json + checks
 python -I scripts/core/media.py --domain parlement [--upload]                  # official portraits (data/parlement/media/portraits.yaml)
 python -I scripts/core/load_supabase.py --domain parlement                    # upsert (secret key in .env.local)
-python -I scripts/parlement/prune.py [--dry-run]                              # delete B2's own rows the build no longer has
-python -I scripts/parlement/weekly.py [--dry-run] [--download-only | --skip-download] [--closed-budget-minutes N]  # weekly (Q10)
+python -I scripts/parlement/prune.py [--current-only] [--dry-run]             # delete B2's own rows the build no longer has
+python -I scripts/parlement/weekly.py [--dry-run] [--download-only | --skip-download]  # weekly (Q10), current terms only
 ```
-- `weekly.py`: current-term jobs every run; closed-legislature archives only when missing from the manifest; amendments
-  last; then build (its checks stop the run), load, prune. Exit 1 if a current-term download failed (previous file used);
-  a missing archive is only reported (stated data gap). Closed archives share a time budget (default 100 min), the rest
-  waits for next week. Guard: a closed amendments archive missing here but loaded online stops the run before the build
-  (else the cards would say « pas encore chargés » next to loaded rows). CI runs `--download-only`, saves the cache, then
-  `--skip-download`.
+- `weekly.py` (current terms only since 28 Nov 2026, JM): downloads the current-term jobs only (AN XVIIth legislature,
+  Sénat, RNE, HATVP, AMO30), amendments last; then `build.py --current-only`, load, `prune.py --current-only`. The
+  closed legislatures (XIV-XVI) are never fetched: their files never change, they are online since 7 Nov 2026, and the
+  AN archive server cut their archives on every run from 16 to 22 Nov 2026. Scope rule (`scope.py`): a row belongs to a
+  closed legislature when its `source_id` is a closed job (`an-<dataset>-<14|15|16>[-liste]`). Guard, so nothing online
+  is lost: (a) before the build, every closed legislature must be online (else stop: run a local full rebuild);
+  (b) closed rows counted per table before the load and (c) again after the prune, any difference is exit 1.
+  Exit 1 if a download failed (previous file used). CI runs `--download-only`, saves the cache, then `--skip-download`.
+- **Full rebuild (local, every legislature)**: download the closed jobs with `download_sources.py --only <job>`, then
+  `build.py` and `prune.py` without `--current-only` (with JM's go for the load). Needed only to correct a closed
+  legislature or to load the XVth amendments; then update `data/parlement/closed_legislatures.yaml` (scrutin counts
+  quoted by `--current-only`).
 - `links.py`: candidate `person_links` (same name and sex as a person of another domain), printed with the evidence to
   check (Sénat list of local offices, official page). Writes nothing; links JM validates go to
   `data/parlement/person_links.yaml`.

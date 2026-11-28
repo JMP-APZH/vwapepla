@@ -1,0 +1,9 @@
+# Closed AN legislatures, kept online as loaded on 7 Nov 2026 (the weekly run rebuilds the XVIIth only:
+# scripts/parlement/scope.py). Read by scripts/parlement/build.py --current-only for the figures it quotes about
+# them. Values: rows of parl_scrutins (chamber AN) per legislature, counted online on 28 Nov 2026 (equal to the
+# an-scrutins-<leg>-liste files of 7 Nov 2026). Update only after a local full rebuild (build.py without the flag).
+loaded_on: 2026-11-07
+scrutins:
+  "14": 1354
+  "15": 4417
+  "16": 4106
