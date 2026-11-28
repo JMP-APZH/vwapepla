@@ -92,12 +92,23 @@ LISTINGS = {
     "ctm-arretes-deliberes-ce": ("/downloads/arretes-deliberes-du-president-du-conseil-executif/",
                                  "Arrêtés délibérés du Président du Conseil exécutif",
                                  "Index of the Conseil exécutif's deliberated orders (number, title, PDF page)."),
+    "ctm-arretes-president-ce": ("/downloads/arretes-du-president-du-conseil-executif/",
+                                 "Arrêtés du Président du Conseil exécutif",
+                                 "Index of the President of the Conseil exécutif's orders (number YY-PCE-N, title, PDF "
+                                 "page): source sought for the councillors' délégations (portfolios)."),
+    "ctm-arretes-president-assemblee": ("/downloads/arretes-du-president-de-lassemblee-de-martinique/",
+                                        "Arrêtés du Président de l'Assemblée de Martinique",
+                                        "Index of the President of the Assemblée's orders (number YYYY-PAM-N, title, PDF "
+                                        "page): appointments of representatives in outside bodies."),
 }
 UA = "vwapepla.org open-data indexer (civic transparency, Martinique)"
 ITEM = re.compile(r'<h3[^>]*><a[^>]*href="(?P<page>[^"]+)"[^>]*>(?P<title>.*?)</a></h3>\s*'
                   r'<div class="text-muted text-small"><i class="fas fa-hdd"></i>\s*(?P<size>[^<]*?)\s*<i', re.S)
 WPDM_ID = re.compile(r"wpdmdl=(\d+)")
-NUMBER = re.compile(r"(?<![0-9])([0-9]{2}-[0-9]{1,4}-[0-9]+)")  # first "YY-NNN-K" in the title ("n°26-1-1", "délib 26-1-1", "Delib-23-2-1")
+NUMBER_DELIB = re.compile(r"(?<![0-9])([0-9]{2}-[0-9]{1,4}-[0-9]+)")  # first "YY-NNN-K" in the title ("n°26-1-1", "délib 26-1-1", "Delib-23-2-1")
+
+NUMBER = {"ctm-arretes-president-ce": re.compile(r"(?<![0-9])([0-9]{2}-PCE-[0-9]+)", re.I),          # "26-PCE-1290"
+          "ctm-arretes-president-assemblee": re.compile(r"(?<![0-9])([0-9]{4}-PAM-[0-9]+)", re.I)}  # "2026-PAM-17"
 
 
 def _get(url):
@@ -113,7 +124,7 @@ def _get(url):
             time.sleep(5 * (i + 1))
 
 
-def listing_fetcher(path):
+def listing_fetcher(path, number=NUMBER_DELIB):
     def fetch_index(dest):
         rows, seen, page = [], set(), 1
         while True:
@@ -127,7 +138,7 @@ def listing_fetcher(path):
                 title = html.unescape(re.sub(r"<[^>]+>", "", m["title"])).strip()
                 block = body[m.end():m.end() + 2000]
                 wpdm = WPDM_ID.search(block)
-                num = NUMBER.search(title)
+                num = number.search(title)
                 rows.append([num[1] if num else "", title, m["page"], wpdm[1] if wpdm else "", m["size"].strip(), page])
             if page % 20 == 0:
                 print(f"     page {page}: {len(rows)} acts", flush=True)
@@ -290,7 +301,7 @@ JOBS = [portal_job(folder, ds, base, params, credit, purpose) for folder, ds, ba
 JOBS += [file_job(folder, ds, url, title, page, credit, purpose) for folder, ds, url, title, page, credit, purpose in FILES]
 JOBS += [{"folder": "actes", "id": ds, "url": f"{SITE}{path}", "title": (lambda t=title: t), "page": f"{SITE}{path}",
           "credit": "Collectivité Territoriale de Martinique", "purpose": purpose, "scope": "", "encoding": "utf-8",
-          "fetcher": listing_fetcher(path), "licence": NO_LICENCE}
+          "fetcher": listing_fetcher(path, NUMBER.get(ds, NUMBER_DELIB)), "licence": NO_LICENCE}
          for ds, (path, title, purpose) in LISTINGS.items()]
 JOBS += [{"folder": folder, "id": ds, "url": url or f"{DG}/{ds}/", "title": (lambda t=title: t), "page": f"{DG}/{ds}/",
           "credit": "Ministère de l'Intérieur", "purpose": purpose, "scope": "", "encoding": "utf-8",
