@@ -52,7 +52,7 @@ export function members(mandates: MandateRow[], sections: SectionRow[], listMemb
   const year = term === T2015 ? 2015 : 2021;
   const listOf = new Map(listMembers.filter((m) => listById.get(m.list_id)?.election_year === year).map((m) => [m.person_id, m]));
   return mandates
-    .filter((m) => m.term_id === term && m.seat_id.startsWith(`${body}:`))
+    .filter((m) => m.term_id === term && m.seat_id.startsWith(`${body}:`) && !leftDuringTerm(m))
     .map((m) => {
       const lm = listOf.get(m.person_id), l = lm && listById.get(lm.list_id);
       const role = m.seat_id.split(":")[1];
@@ -76,12 +76,31 @@ export function bySection(list: Member[]): { section: string; members: Member[] 
 
 /** People listed in both bodies for the same term (e.g. a councillor in RNE, a conseiller exécutif in HATVP). */
 export function inBothBodies(mandates: MandateRow[], term: string): string[] {
-  const exec = new Set(mandates.filter((m) => m.term_id === term && m.seat_id.startsWith(`${EXECUTIF}:`)).map((m) => m.person_id));
+  const exec = new Set(mandates.filter((m) => m.term_id === term && m.seat_id.startsWith(`${EXECUTIF}:`) && !leftDuringTerm(m))
+    .map((m) => m.person_id));
   return [...new Set(mandates.filter((m) => m.term_id === term && m.seat_id.startsWith(`${ASSEMBLEE}:`) && exec.has(m.person_id))
     .map((m) => displayName(m.persons)))].sort();
 }
 
 export const TERM_START: Record<string, string> = { [T2015]: "2015-12-13", [T2021]: "2021-07-02" };
+/** End of a closed term (the 2021-2028 term is current). */
+export const TERM_END: Record<string, string> = { [T2015]: "2021-07-02" };
+
+/** A mandate that ended before its term did (resignation, death…): not in the current composition, listed apart. */
+export function leftDuringTerm(m: Pick<MandateRow, "end_date" | "term_id">): boolean {
+  return m.end_date != null && m.end_date < (TERM_END[m.term_id] ?? "9999-12-31");
+}
+
+export type Departure = { personId: string; name: string; roleLabel: string; start: string; end: string; sourceId: string; sourceUrl: string | null };
+
+/** Members who left a body during the term, most recent first (from the délibérations, data/ctm/composition.yaml). */
+export function departures(mandates: MandateRow[], term: string, body: string): Departure[] {
+  return mandates
+    .filter((m) => m.term_id === term && m.seat_id.startsWith(`${body}:`) && leftDuringTerm(m))
+    .map((m) => ({ personId: m.person_id, name: displayName(m.persons), roleLabel: roleLabel(m.seat_id, m.persons.sex),
+                   start: m.function_start ?? m.start_date, end: m.end_date!, sourceId: m.source_id, sourceUrl: m.source_url }))
+    .sort((a, b) => b.end.localeCompare(a.end));
+}
 
 /** A date before the start of the term, or a function start before the mandate start, cannot be right: shown as
  *  "to verify", value kept as published (e.g. RNE gives 7 Feb 2021 for a mandate of the term elected in June 2021). */

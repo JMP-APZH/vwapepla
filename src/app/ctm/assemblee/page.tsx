@@ -3,11 +3,13 @@ import Link from "next/link";
 import { CardHeader, CardShell, Caveat, MissingInfo, RightOfReply } from "@/components/card/Card";
 import { Portrait } from "@/components/card/Portrait";
 import { Results, SectionLists } from "@/components/ctm/People";
+import { Departures, PortfolioBlock } from "@/components/ctm/Portfolios";
 import { getSources } from "@/lib/core/data";
 import { date } from "@/lib/core/format";
-import { getActs, getListMembers, getLists, getMandates, getSections } from "@/lib/ctm/data";
+import { getActs, getListMembers, getLists, getMandates, getPortfolios, getSections } from "@/lib/ctm/data";
 import { ActsSummary } from "@/components/ctm/Acts";
-import { ASSEMBLEE, bySection, inBothBodies, members, roundTwo, T2015, T2021 } from "@/lib/ctm/people";
+import { ASSEMBLEE, bySection, departures, inBothBodies, members, roundTwo, T2015, T2021 } from "@/lib/ctm/people";
+import { byPresident, groupByPerson } from "@/lib/ctm/portfolios";
 import { ctm } from "@/i18n";
 
 export const metadata: Metadata = { title: ctm.assembleeTitle.fr };
@@ -15,9 +17,14 @@ export const metadata: Metadata = { title: ctm.assembleeTitle.fr };
 // Assemblée de Martinique: who sits where (RNE), the list each member was elected on (Ministry results), the 2021 and
 // 2015 results in list-number order. Group membership is not shown: no official group declaration is published.
 export default async function AssembleePage() {
-  const [mandates, sections, listMembers, lists, sources, acts] = await Promise.all([
-    getMandates(), getSections(), getListMembers(), getLists(), getSources(), getActs()]);
+  const [mandates, sections, listMembers, lists, sources, acts, portfolios] = await Promise.all([
+    getMandates(), getSections(), getListMembers(), getLists(), getSources(), getActs(), getPortfolios()]);
   const now = members(mandates, sections, listMembers, lists, T2021, ASSEMBLEE);
+  const left = departures(mandates, T2021, ASSEMBLEE);
+  // The Président de l'Assemblée's orders (suppléance by the vice-presidents), named as in the composition.
+  const byId = new Map(now.map((m) => [m.personId, m]));
+  const pam = byPresident(portfolios, "PAM");
+  const pamGroups = groupByPerson(pam, now.map((m) => m.personId), (id) => byId.get(id)?.name ?? id);
   const first = members(mandates, sections, listMembers, lists, T2015, ASSEMBLEE);
   const president = now.find((m) => m.role === "president");
   const vps = now.filter((m) => m.role === "vice-president");
@@ -56,6 +63,10 @@ export default async function AssembleePage() {
       <MissingInfo items={missing} />
       <SectionLists title={ctm.compositionTitle.fr} groups={bySection(now)} year="2021-2028"
                     sources={src([...now.map((m) => m.sourceId), ...listMembers.filter((l) => l.list_id.startsWith("ctm-2021")).map((l) => l.source_id)])} />
+      {pam.length > 0 && <PortfolioBlock title={ctm.portfoliosAssembleeTitle.fr} groups={pamGroups}
+                                         name={(id) => byId.get(id)?.name ?? id} role={(id) => byId.get(id)?.roleLabel ?? null}
+                                         sources={src(pam.map((r) => r.source_id))} />}
+      <Departures list={left} sources={src(left.map((d) => d.sourceId))} />
       {r2021.length > 0 && <Results title={ctm.resultsTitle.fr} lists={r2021} year={2021} sources={src(r2021.map((l) => l.source_id))} />}
       <details className="rounded-xl border border-slate-200 bg-white p-4">
         <summary className="cursor-pointer text-lg font-semibold tracking-tight">{ctm.firstAssemblyTitle.fr}</summary>

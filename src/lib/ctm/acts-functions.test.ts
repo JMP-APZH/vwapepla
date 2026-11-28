@@ -28,7 +28,15 @@ describe("acts", () => {
 
   it("reads the query string safely", () => {
     expect(parseQuery({ q: "  budget ", organe: "assemblee", annee: "2025" })).toEqual({ q: "budget", body: "assemblee", year: 2025 });
+    expect(parseQuery({ organe: "president_ce" })).toEqual({ q: "", body: "president_ce", year: null });
     expect(parseQuery({ organe: "x", annee: "abc" })).toEqual({ q: "", body: null, year: null });
+  });
+
+  it("orders the Presidents' orders by number too", () => {
+    const orders = [act("p1", "26-PCE-337", "Délégation", "president_ce"), act("p2", "26-PCE-1290", "Arrêté", "president_ce"),
+                    { ...act("p3", null, "Délégation aux vice-présidents", "president_assemblee"), number: "2025-PAM-05", year: 2025 },
+                    act("p4", "25-PCE-325", "Délégation de fonction", "president_ce")];
+    expect([...orders].sort(byNumberDesc).map((a) => a.id)).toEqual(["p2", "p1", "p4", "p3"]);
   });
 });
 

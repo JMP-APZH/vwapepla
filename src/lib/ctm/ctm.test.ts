@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { beforeCtm, breakdown, CTM, DEPARTEMENT, index, referenceYear, REGION, series, sourceIds, type Actual, type MetricDef } from "./budget";
-import { bySection, EXECUTIF, inBothBodies, members, oddDates, roleLabel, roundTwo, T2021, type ElectoralList, type MandateRow } from "./people";
+import { bySection, departures, EXECUTIF, inBothBodies, members, oddDates, roleLabel, roundTwo, T2015, T2021, type ElectoralList, type MandateRow } from "./people";
 
 const a = (siren: string, year: number, key: string, amount: number | null, extra: Partial<Actual> = {}): Actual => ({
   entity_siren: siren, year, metric_key: key, amount, amount_bp: amount, eur_per_hab: amount == null ? null : amount / 100,
@@ -75,6 +75,15 @@ describe("people", () => {
     const exec = members(mandates, sections, lm, lists, T2021, EXECUTIF);
     expect(oddDates(exec).map((x) => x.name)).toEqual(["X C", "X E"]); // function before the mandate; mandate before the term
     expect(exec.filter((x) => !x.verified).map((x) => x.name)).toEqual(["X A", "X D", "X E"]);
+  });
+
+  it("keeps members who left during the term out of the composition, and lists them apart", () => {
+    const withLeft = [...mandates,
+      m("Z", `${EXECUTIF}:conseiller-executif`, "M", { end_date: "2025-02-17", source_id: "ctm:ctm-delib-25-28-1" }),
+      m("Y", "ctm-assemblee:conseiller", "F", { term_id: T2015, start_date: "2015-12-13", end_date: "2021-07-02" })];
+    expect(members(withLeft, sections, lm, lists, T2021, EXECUTIF).map((x) => x.name)).not.toContain("X Z");
+    expect(departures(withLeft, T2021, EXECUTIF)).toMatchObject([{ name: "X Z", roleLabel: "Conseiller exécutif", end: "2025-02-17" }]);
+    expect(members(withLeft, sections, lm, lists, T2015, "ctm-assemblee").map((x) => x.name)).toEqual(["X Y"]); // term end ≠ departure
   });
 
   it("orders the round-2 lists by list number, not by result", () => {
