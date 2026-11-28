@@ -392,6 +392,19 @@ JOBS += [file_job("portfolios", f"ctm-arrete-{number.lower()}", f"{SITE}/?wpdmdl
                   "Délégation or designation of an elected member (ctm_portfolios), read by hand.",
                   licence=NO_LICENCE, ext="pdf") for number, wpdm, slug in PORTFOLIO_ACTS]
 
+# Changes to the composition during the term, read by hand into data/ctm/composition.yaml (sprint 8, 28 Nov 2026).
+# (job id, délibération, wpdm id, download page slug, title).
+COMPOSITION = [
+    ("ctm-delib-25-28-1", "25-28-1", 21428, "delib-n25-28-1-election-pour-le-remplacement-conseiller-executif-odonnat",
+     "élection pour le remplacement d'un conseiller exécutif"),
+    ("ctm-delib-25-104-1", "25-104-1", 23206, "delib-n25-104-1-renouvellement-bureau-assemblee-vice-presidents",
+     "renouvellement du Bureau de l'Assemblée, élection des vice-présidents"),
+]
+JOBS += [file_job("composition", ds, f"{SITE}/?wpdmdl={wpdm}", f"Délibération n° {delib} — {title}",
+                  f"{SITE}/download/{slug}/", "Collectivité Territoriale de Martinique",
+                  "Change to the composition of the Conseil exécutif or the Bureau during the term.",
+                  licence=NO_LICENCE, ext="pdf") for ds, delib, wpdm, slug, title in COMPOSITION]
+
 # Not archived (5 Nov 2026): the convocation decrees 2015-939 and 2021-483 and the loi 2021-191 (end of the 2021 term,
 # March 2028). Their copies on prefecture sites answer HTTP 401 to scripted downloads; to add from Légifrance.
 # Election dates come from the Ministry datasets (description of the 2015 round-2 file: "… du 13 décembre 2015").

@@ -8,6 +8,8 @@ Source ids are prefixed 'ctm:' (some OFGL dataset ids are also used, with other 
 """
 import collections, csv, json, pathlib, re, sys, unicodedata
 
+import yaml
+
 HERE = pathlib.Path(__file__).resolve().parent
 for d in (HERE, HERE.parent, HERE.parents[1] / "core"):  # python -I drops the script dir; sources.py imports fetching
     sys.path.insert(0, str(d))
@@ -237,7 +239,26 @@ for r in sorted(hatvp, key=lambda r: (r["nom"], r["date_depot"] or "9")):
                        "verified": False, "source_id": sid("hatvp-liste-declarations"),
                        "source_url": f"https://www.hatvp.fr{r['url_dossier']}" if r["url_dossier"] else None}
 mandates += hatvp_only.values()
-executive = {m["person_id"] for m in mandates if m["seat_id"].startswith(EXECUTIF)}
+
+# --- people: changes during the term read from the délibérations (data/ctm/composition.yaml, JM 28 Nov 2026). Each row
+# replaces the HATVP fallback for the same person and seat, and adds the members who left (RNE lists current members).
+for c in yaml.safe_load((ROOT / "data" / "ctm" / "composition.yaml").read_text(encoding="utf-8"))["mandates"]:
+    if c["source"] not in MANIFEST:
+        errors.append(f"composition.yaml: {c['source']} not downloaded")
+        continue
+    last, first, sex = c["person"]
+    pid = person(last, first, sex)
+    kept = [m for m in mandates if not (m["person_id"] == pid and m["seat_id"] == c["seat"] and m["term_id"] == T2021)]
+    if any(m["source_id"] == sid("rne-membres-assemblees") for m in mandates if m not in kept):
+        errors.append(f"composition.yaml: {pid} {c['seat']} is in RNE: not replaced")
+        continue
+    mandates[:] = kept
+    mandates.append({"person_id": pid, "seat_id": c["seat"], "start_date": str(c["start_date"]), "function_start": None,
+                     "end_date": str(c["end_date"]) if c["end_date"] else None, "acquired": "indirect_election",
+                     "term_id": T2021, "verified": True, "source_id": sid(c["source"]),
+                     "source_url": MANIFEST[c["source"]]["dataset_page"]})
+    print(f"composition: {pid} {c['seat']} {c['start_date']} → {c['end_date'] or 'en cours'} ({c['source']})")
+executive ={m["person_id"] for m in mandates if m["seat_id"].startswith(EXECUTIF)}
 print(f"Conseil exécutif: {len(executive)} members ({len(in_rne_executive)} from RNE, {len(hatvp_only)} from HATVP only)")
 both = sorted(p for p in hatvp_only if any(m["person_id"] == p and m["seat_id"].startswith(ASSEMBLEE) for m in mandates))
 for p in both:
@@ -364,12 +385,15 @@ if len({a["id"] for a in acts}) != len(acts):
     errors.append("ctm_acts: duplicate ids")
 print(f"acts: {sum(a['body'] == 'assemblee' for a in acts)} délibérations, "
       f"{sum(a['body'] == 'conseil_executif' for a in acts)} arrêtés délibérés, {sum(a['number'] is None for a in acts)} without number")
-# The Presidents' orders (sprint 7): built and reported only. Not in ctm_acts until a migration widens its `body` check
-# (JM's go); written to data/build/ctm/ctm_president_acts.json, which is not in tables.py, so it cannot be loaded.
+# The Presidents' orders (sprint 7, loaded from sprint 8 with JM's go, 28 Nov 2026): in ctm_acts (bodies president_ce /
+# president_assemblee, migration <ts>_ctm_portfolios.sql); also written alone to ctm_president_acts.json (not loaded).
 president_acts = []
+# Elected members of the 2021-2028 term (both bodies): their names are kept in the Presidents' orders (JM, 28 Nov 2026).
+members_2021 = sorted({(persons[m["person_id"]]["first_name"], persons[m["person_id"]]["last_name"])
+                       for m in mandates if m["term_id"] == T2021})
 for ds in ("ctm-arretes-president-ce", "ctm-arretes-president-assemblee"):
     if ds in MANIFEST:
-        president_acts += build_acts(ds, records(ds), sid(ds))
+        president_acts += build_acts(ds, records(ds), sid(ds), members_2021)
 print(f"President's orders: {sum(a['body'] == 'president_ce' for a in president_acts)} (Conseil exécutif), "
       f"{sum(a['body'] == 'president_assemblee' for a in president_acts)} (Assemblée), "
       f"{sum(a['number'] is None for a in president_acts)} without number")
@@ -414,8 +438,7 @@ octroi_figures = [{**{k: v for k, v in f.items() if k != "source_job"}, "source_
 print(f"octroi de mer: {len(octroi_acts)} acts of the Assemblée "
       f"({dict(collections.Counter(a['kind'] for a in octroi_acts))}), {len(octroi_figures)} transcribed figures")
 
-# --- portfolios (sprint 8): délégations and designations transcribed from the Presidents' orders. Built and reported
-# only: ctm_portfolios is not in tables.py until its migration is applied (JM's go).
+# --- portfolios (sprint 8): délégations and designations transcribed from the Presidents' orders (JM's go, 28 Nov 2026).
 portfolios, portfolio_errors = read_portfolios(ROOT / "data" / "ctm" / "portfolios.yaml", MANIFEST, president_acts,
                                                mandates, sid)
 errors += portfolio_errors
@@ -445,8 +468,8 @@ out = {"sources": sources, "institutions": institutions, "bodies": bodies, "seat
        "ctm_electoral_lists": sorted(lists, key=lambda l: l["id"]),
        "ctm_list_members": sorted(list_members, key=lambda l: l["id"]),
        "ctm_section_members": sorted(section_members, key=lambda s: (s["term_id"], s["person_id"])),
-       "ctm_functional_actuals": functional, "ctm_acts": sorted(acts, key=lambda a: a["id"]),
-       "ctm_president_acts": sorted(president_acts, key=lambda a: a["id"]),
+       "ctm_functional_actuals": functional, "ctm_acts": sorted(acts + president_acts, key=lambda a: a["id"]),
+       "ctm_president_acts": sorted(president_acts, key=lambda a: a["id"]),  # subset of ctm_acts, read by R11
        "ctm_portfolios": sorted(portfolios, key=lambda p: p["id"]),
        "ctm_ca_lines": sorted(ca_lines, key=lambda c: (c["year"], c["line_key"])),
        "ctm_forecast_documents": sorted(forecast_docs, key=lambda d: d["id"]),

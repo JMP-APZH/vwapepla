@@ -6,6 +6,7 @@ Names of private individuals (after Monsieur / Madame / M. / Mme…) are masked 
 GDPR); the full act stays on the CTM's page linked from each row. Companies and public bodies are kept.
 """
 import re
+import unicodedata
 
 BODY = {"ctm-deliberations-assemblee": "assemblee", "ctm-arretes-deliberes-ce": "conseil_executif",
         "ctm-arretes-president-ce": "president_ce", "ctm-arretes-president-assemblee": "president_assemblee"}
@@ -18,8 +19,22 @@ PERSON = re.compile(r"\b(Monsieur|Madame|Mademoiselle|MM\.|M\.|Mme|Mlle)\s+"
                     r"(?:[A-ZÀ-ÖØ-Ý][A-Za-zÀ-ÖØ-öø-ÿ'’\-]*\.?\s*){1,4}", re.U)
 
 
-def mask_people(title):
-    masked = PERSON.sub(lambda m: f"{m.group(1)} [nom masqué] ", title)
+def _fold(s):
+    return unicodedata.normalize("NFKD", s).encode("ascii", "ignore").decode().upper().replace("-", " ")
+
+
+def _is_member(name, members):
+    """True when the written name holds the full first and last name of a CTM member (a last name alone is not enough:
+    staff share family names with members, e.g. Isaac and Eddy Marie-Sainte vs Daniel Marie-Sainte)."""
+    words = f" {' '.join(re.findall(r'[A-Z0-9]+', _fold(name)))} "
+    return any(f" {last} " in words and f" {first} " in words for first, last in members)
+
+
+def mask_people(title, members=()):
+    """Mask private persons' names. `members`: (first, last) of CTM elected members, folded; their names are kept in the
+    Presidents' orders, where they act in office (JM, 28 Nov 2026)."""
+    masked = PERSON.sub(lambda m: m.group(0) if _is_member(m.group(0)[len(m.group(1)):], members)
+                        else f"{m.group(1)} [nom masqué] ", title)
     return re.sub(r"\s+([,.;:)])", r"\1", re.sub(r"\s{2,}", " ", masked)).strip()
 
 
@@ -45,16 +60,18 @@ def act_year(number):
     return int(head) if len(head) == 4 else 2000 + int(head[:2])
 
 
-def display_title(title, number):
+def display_title(title, number, members=()):
     """Published title without its leading act number; the published title is kept as is when nothing is removed."""
     prefix = PREFIX_PRESIDENT if number and re.search(r"-(PCE|PAM)-", number, re.I) else PREFIX
     t = prefix.sub("", title, count=1).strip() if number else title.strip()
-    t = mask_people(t or title.strip())
+    t = mask_people(t or title.strip(), members)
     return t[:1].upper() + t[1:]
 
 
-def build_acts(ds, rows, source_id):
+def build_acts(ds, rows, source_id, members=()):
+    """`members`: (first, last) names of CTM elected members, unmasked in the Presidents' orders only."""
     body = BODY[ds]
+    members = [(_fold(f), _fold(l)) for f, l in members] if body.startswith("president") else []
     out, seen = [], set()
     for r in rows:
         number = president_number(r["titre"]) if body.startswith("president") else (r["numero"].strip() or None)
@@ -63,6 +80,6 @@ def build_acts(ds, rows, source_id):
             key = f"{key}:{r['wpdm_id']}"
         seen.add(key)
         out.append({"id": key, "body": body, "number": number, "year": act_year(number) if number else None,
-                    "title": display_title(r["titre"], number),
+                    "title": display_title(r["titre"], number, members),
                     "page_url": r["page_url"], "source_id": source_id})
     return out
