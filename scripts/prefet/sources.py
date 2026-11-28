@@ -385,9 +385,9 @@ def raa_fetcher(year):
 
 
 JOBS += [
-    {**file_job("raa", f"raa-{y}", f"https://www.martinique.gouv.fr/Publications/Recueils-des-actes-administratifs-publies",
+    {**file_job("raa", f"raa-{y}", f"https://www.martinique.gouv.fr/publications/recueils-des-actes-administratifs-publies",
                 f"Recueils des actes administratifs de la préfecture de la Martinique — {y}",
-                "https://www.martinique.gouv.fr/Publications/Recueils-des-actes-administratifs-publies",
+                "https://www.martinique.gouv.fr/publications/recueils-des-actes-administratifs-publies",
                 "Préfecture de la Martinique, recueils des actes administratifs",
                 f"Acts published in {y} (number, date, service, title, page), read from the Sommaire of each bulletin. "
                 "The bulletins stay on the préfecture's site; each act links to its PDF.",

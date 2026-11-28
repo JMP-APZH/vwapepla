@@ -3,8 +3,8 @@
 Both proposals use only the act list already on disk (`data/raw/prefet/raa/cache/`, 2 431 bulletins read on 16 Nov).
 **JM's decisions (16 Nov 2026):** §1 interim rules and §2 heading fix approved; §3 approved and applied the same day
 (`index_year` in `raa.py`). §1 and §2 are applied after the running import, so one import never uses two parsers. The
-§2 re-read is a heavy job: started only when B2's XVth amendments **and** B3's PR E download have finished (remind JM
-then).
+§2 re-read is a heavy job; on 28 Nov JM lifted the wait for B2 (its XVth amendments are blocked by the AN server, not
+by machine time).
 
 ## 1. Interim periods (« intérim », « suppléance »)
 
