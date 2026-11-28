@@ -33,7 +33,15 @@ def raw(ds):
 
 
 # --- sources -------------------------------------------------------------------------------------------------------
-sources = [{"id": ds, "title": m["title"], "url": m["url"], "dataset_page": m["dataset_page"],
+# RAA pages recorded before the préfecture's site moved to Drupal (Nov 2026): the capitalised path is 404 now.
+OLD_RAA_PAGE = "https://www.martinique.gouv.fr/Publications/Recueils-des-actes-administratifs-publies"
+
+
+def page(url):
+    return url.replace(OLD_RAA_PAGE, OLD_RAA_PAGE.lower()) if url else url
+
+
+sources = [{"id": ds, "title": m["title"], "url": page(m["url"]), "dataset_page": page(m["dataset_page"]),
             "licence": m["licence"], "credit": m["credit"], "retrieved": m["retrieved"], "sha256": m["sha256"],
             "rows": m["rows"], "purpose": m["purpose"], "domain": "prefet"} for ds, m in sorted(MANIFEST.items())]
 

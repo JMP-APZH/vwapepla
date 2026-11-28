@@ -5,6 +5,8 @@ published title and a link to its page in the bulletin.
 import re
 import unicodedata
 
+from raa import bulletin_number, current_pdf_url  # scripts/prefet/raa.py
+
 # (theme, label, rules). First match wins, in this order. Rules are regular expressions on the folded title
 # (lower case, no accents).
 THEMES = [
@@ -59,6 +61,8 @@ def build_acts(rows_by_year):
     out, errors, seen = [], [], set()
     for year, rows in sorted(rows_by_year.items()):
         for r in rows:
+            if not re.fullmatch(r"\d{4}-\d{4}", r["bulletin"] or ""):  # CSVs written before a bulletin_number fix
+                r = {**r, "bulletin": bulletin_number(r["bulletin"] or "", r["pdf_url"]) or r["bulletin"]}
             key = f"{r['act_id']}:{r['bulletin']}"
             if key in seen:
                 continue
@@ -71,6 +75,6 @@ def build_acts(rows_by_year):
                 continue
             out.append({"id": key, "act_id": r["act_id"], "act_date": r["act_date"], "published": r["published"] or None,
                         "bulletin": r["bulletin"], "service": service(r["service"]), "title": r["title"],
-                        "pages": int(r["pages"]), "page": int(r["page"]), "pdf_url": r["pdf_url"],
+                        "pages": int(r["pages"]), "page": int(r["page"]), "pdf_url": current_pdf_url(r["pdf_url"]),
                         "theme": theme(r["title"]), "source_id": f"raa-{year}"})
     return out, errors
