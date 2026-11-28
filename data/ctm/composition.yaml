@@ -1,0 +1,30 @@
+# Changes to the composition of the Conseil exécutif and of the Assemblée's Bureau during the 2021-2028 term, read by hand
+# on 28 Nov 2026 from the scanned délibérations (jobs ctm-delib-<number>, scripts/ctm/sources.py COMPOSITION).
+# RNE lists only the current members, and HATVP gives no dates, so these rows replace the HATVP fallback
+# (start 2021-07-02, verified = false) for the same person and seat, and add the members who left.
+# Approved by JM on 28 Nov 2026 (composition fix: rebuild, then load).
+
+mandates:
+  - person: [ZOBDA, David, M]
+    seat: ctm-conseil-executif:conseiller-executif
+    start_date: 2021-07-02          # délibération 21-362-1 du 2 juillet 2021, cited by 25-28-1 (not online)
+    end_date: 2025-02-17            # date of his resignation letter
+    source: ctm-delib-25-28-1
+    quote: "Vu le courrier en date du 17 février 2025 de Monsieur David ZOBDA informant de sa démission dans sa fonction de Conseiller Exécutif à la Collectivité Territoriale de Martinique (CTM)"
+
+  - person: [ODONNAT, Fernand, M]
+    seat: ctm-conseil-executif:conseiller-executif
+    start_date: 2025-03-13
+    end_date: null
+    source: ctm-delib-25-28-1
+    quote: "ARTICLE 1 : Monsieur Fernand Bruno ODONNAT est élu Conseiller Exécutif de Martinique. […] Ainsi voté, à la majorité absolue des membres de l'Assemblée, en sa séance publique du 13 mars 2025."
+
+  - person: [CLIO, Fred, M]
+    seat: ctm-assemblee:vice-president
+    start_date: 2021-07-02          # 2021-PAM-01 du 2 juillet 2021 names him vice-president (cited by 25-104-1)
+    end_date: 2025-05-02            # date of death
+    source: ctm-delib-25-104-1
+    quote: "Considérant la vacance d'un poste de Vice-Président de l'Assemblée de Martinique suite au décès de Monsieur Fred CLIO survenu le 2 mai 2025"
+
+# Not changed: the four vice-presidents elected on 2 Jun 2025 (25-104-1: Duverger, Telle, Dinal for Alians Matinik,
+# Marie-Sainte for Gran Sanblé pou Matinik). RNE already lists them; Dinal's function starts 2025-06-02 in RNE.

@@ -184,3 +184,19 @@ engines, and `checked` is set only when a person has opened the link; until then
 Texts: loi 2011-884; CGCT livre II (L7211-1 ff.), chapters on the Assemblée (L7222) and the Conseil exécutif (L7224),
 attributions (L7251–L7254); decrees 2015-939 and 2021-483 (convocation); loi 2021-191 art. 1 (term until March 2028);
 loi 2004-639 art. 47–48 (octroi de mer).
+
+## K. Portfolios: délégations and designations (sprint 8, 28 Nov 2026)
+Source: the Presidents' orders (index `ctm-arretes-president-ce` / `-assemblee`, online from 2023), 14 orders archived
+as PDFs (`ctm-arrete-<number>`, scans, 1 page each) and transcribed by hand in `data/ctm/portfolios.yaml`.
+
+| YAML | ctm_portfolios | Note |
+|---|---|---|
+| `id` (order number) | `act_number`; `id` = `<number>:<person_id>` | one row per person named in the order |
+| `person_id`, `seat` | `person_id`, `seat_id` | must hold the seat on `start_date` (build + R11) |
+| `kind` | `kind` | `delegation_fonction` (portfolio), `interim`, `presidence_seance`, `designation` |
+| `label_fr` | `label_fr` | the order's own words |
+| `competence_tags` | `competence_tags` | M57 function codes 0–8 (as `ctm_functional_actuals`), proposed, JM to validate |
+| `start_date` / `end_date` | same | date signed / end stated in the order (null = open) |
+| index `page_url` | `source_url` | CTM download page; `source_id` = archived PDF job |
+| `quote`, `replaces`, `note`, `checked` | not loaded (`checked` is) | evidence for review |
+

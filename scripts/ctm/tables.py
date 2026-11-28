@@ -26,4 +26,5 @@ TABLES = {
     "ctm_forecast_figures": "document_id,line_key",
     "ctm_octroi_acts": "act_id",  # migration <ts>_ctm_octroi.sql
     "ctm_octroi_figures": "deliberation,line_key",
+    "ctm_portfolios": "id",  # migration <ts>_ctm_portfolios.sql
 }

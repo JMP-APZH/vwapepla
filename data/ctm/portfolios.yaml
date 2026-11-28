@@ -1,0 +1,177 @@
+# Délégations and designations of CTM elected members by the Presidents (table ctm_portfolios, sprint 8).
+# Transcribed by hand on 28 Nov 2026 from the scanned orders (1 page each, no text layer except the prefecture stamp),
+# archived by the jobs ctm-arrete-<number> (scripts/ctm/sources.py PORTFOLIO_ACTS). `checked: false` until JM has opened
+# the PDF. The CTM's online index starts in 2023: the July 2021 délégations (e.g. 21PCE783-1 to David Zobda, 2021PCE777
+# to Arnaud René-Corail) are not online; they are asked for in the information request (point 3).
+#
+# kind:  delegation_fonction  délégation de fonction in a domain (CGCT L7224-12), the portfolio proper
+#        interim              represents the President when he is unavailable, for a set period
+#        presidence_seance    chairs one sitting of the Conseil exécutif
+#        designation          represents the President or the CTM in an outside body
+# competence_tags: M57 function codes as in ctm_functional_actuals (0 services généraux, 1 sécurité, 5 aménagement,
+#   6 action économique, 7 environnement, 8 transports…), proposed by Claude, to validate with JM. Empty when no code fits.
+# start_date: date signed (stamp on the order); end_date: as stated in the order, or the repealing order's date.
+# quote: the operative words of the order, as printed.
+
+portfolios:
+  - id: 25-PCE-325
+    person_id: ctm:ODONNAT:Fernand
+    seat: ctm-conseil-executif:conseiller-executif
+    kind: delegation_fonction
+    label_fr: Aménagement, développement durable, transports, transition énergétique et grands travaux
+    competence_tags: ["5", "7", "8"]
+    start_date: 2025-03-20
+    end_date: null
+    replaces: 21PCE783-1 (délégation de fonction à David Zobda, abrogée par l'article 1)
+    quote: "Délégation de fonction est donnée à Monsieur Fernand Bruno ODONNAT, conseiller exécutif, à l'effet d'exercer […] dans les domaines de l'aménagement, du développement durable, des transports, de la transition énergétique et des grands travaux"
+    note: The order cites « la délibération n°27-28-1 portant élection pour le remplacement d'un conseiller exécutif » (number as printed; 27 cannot be a year of this term).
+    checked: false
+
+  - id: 25-PCE-1374
+    person_id: ctm:RENE-CORAIL:Arnaud
+    seat: ctm-conseil-executif:conseiller-executif
+    kind: delegation_fonction
+    label_fr: Gestion des ressources humaines (recrutements et licenciements du personnel)
+    competence_tags: ["0"]
+    start_date: 2025-11-12
+    end_date: 2025-12-31
+    quote: "Délégation de fonction est donnée à Monsieur Arnaud RENE-CORAIL, conseiller exécutif, pour prendre toute décision concernant la gestion des ressources humaines, notamment les recrutements et les licenciements du personnel, pour une durée allant jusqu'au 31 décembre 2025"
+    checked: false
+
+  - id: 26-PCE-337
+    person_id: ctm:RENE-CORAIL:Arnaud
+    seat: ctm-conseil-executif:conseiller-executif
+    kind: delegation_fonction
+    label_fr: Gestion des ressources humaines (recrutements et licenciements du personnel)
+    competence_tags: ["0"]
+    start_date: 2026-03-27
+    end_date: 2026-04-30
+    quote: "Délégation de fonction est donnée à Monsieur Arnaud RENE-CORAIL, conseiller exécutif, pour prendre toute décision concernant la gestion des ressources humaines […] pour une durée allant du 27 mars au 30 avril 2026"
+    checked: false
+
+  - id: 26-PCE-336
+    person_id: ctm:RENE-CORAIL:Arnaud
+    seat: ctm-conseil-executif:conseiller-executif
+    kind: interim
+    label_fr: Représente le Président du Conseil exécutif à l'ensemble des réunions relevant de ses attributions, en cas d'empêchement
+    competence_tags: []
+    start_date: 2026-03-27
+    end_date: 2026-04-30
+    quote: "Monsieur Arnaud RENE-CORAIL est désigné pour représenter Monsieur le Président du conseil exécutif à l'ensemble des réunions, relevant de ses attributions, en cas d'empêchement de celui-ci pour une durée allant du 27 mars au 30 avril 2026"
+    checked: false
+
+  - id: 26-PCE-847
+    person_id: ctm:ODONNAT:Fernand
+    seat: ctm-conseil-executif:conseiller-executif
+    kind: presidence_seance
+    label_fr: Présidence de la séance du Conseil exécutif du 22 juillet 2026
+    competence_tags: []
+    start_date: 2026-07-22
+    end_date: 2026-07-22
+    quote: "Monsieur Fernand ODONNAT, conseiller exécutif, est délégué pour présider la séance du conseil exécutif qui se tiendra le mercredi 22 juillet 2026"
+    checked: false
+
+  - id: 26-PCE-1008
+    person_id: ctm:ODONNAT:Fernand
+    seat: ctm-conseil-executif:conseiller-executif
+    kind: designation
+    label_fr: Représente la CTM au comité de pilotage du réseau de coopération interrégionale ENERG'ÎLES
+    competence_tags: ["7"]
+    start_date: 2026-08-21
+    end_date: null
+    quote: "Monsieur Fernand ODONNAT est désigné pour représenter la Collectivité territoriale de Martinique au sein du comité de pilotage du réseau de coopération interrégionale ENERG'ÎLES et pour assurer le suivi des travaux dudit réseau"
+    note: Signed « pour le Président du Conseil exécutif et par délégation, le Conseiller exécutif Arnaud RENÉ-CORAIL ».
+    checked: false
+
+  - id: 25-PCE-297
+    person_id: ctm:RENE-CORAIL:Arnaud
+    seat: ctm-conseil-executif:conseiller-executif
+    kind: designation
+    label_fr: Représente le Président du Conseil exécutif au conseil d'administration de Martinique Transport
+    competence_tags: ["8"]
+    start_date: 2025-03-14
+    end_date: null
+    replaces: 21PCE799 (désignation de David Zobda, abrogée); David Zobda's resignation letter dated 17 Feb 2025
+    quote: "Monsieur Arnaud RENE-CORAIL, conseiller exécutif, est désigné en qualité de représentant du Président du Conseil exécutif au sein du Conseil d'administration de Martinique Transport"
+    checked: false
+
+  - id: 25-PCE-1394
+    person_id: ctm:MONROSE:Nicaise
+    seat: ctm-conseil-executif:conseiller-executif
+    kind: designation
+    label_fr: Représente le Président du Conseil exécutif au comité de pilotage du comité local de l'IFRECOR (récifs coralliens)
+    competence_tags: ["7"]
+    start_date: 2025-11-19
+    end_date: null
+    quote: "Monsieur Nicaise MONROSE, conseiller exécutif, est désigné pour représenter le Président du conseil exécutif au sein du Comité de Pilotage (COPIL) du comité local de l'Initiative Française pour les Récifs Coralliens (IFRECOR)"
+    checked: false
+
+  - id: 25-PCE-369
+    person_id: ctm:TERMON:Séverine
+    seat: ctm-conseil-executif:conseiller-executif
+    kind: designation
+    label_fr: Préside, pour le Président du Conseil exécutif, la commission ad hoc de valorisation du patrimoine
+    competence_tags: ["0"]
+    start_date: 2025-03-26
+    end_date: null
+    quote: "Madame Séverine TERMON, conseillère exécutive, est désignée comme représentante du Président du Conseil exécutif, afin d'assurer la présidence de la commission ad'hoc valorisation du patrimoine"
+    checked: false
+
+  - id: 26-PCE-827
+    person_id: ctm:VENTADOUR:Alexandre
+    seat: ctm-assemblee:conseiller
+    kind: designation
+    label_fr: Président du Comité Martiniquais du Tourisme
+    competence_tags: ["6"]
+    start_date: 2026-07-17
+    end_date: null
+    note: Follows the resignation of Bénédicte Di Geronimo (letter of 13 Jul 2026) as president of the CMT; the order does not say whether she left the Conseil exécutif.
+    quote: "Monsieur Alexandre VENTADOUR, conseiller territorial, est désigné en qualité de président du Comité Martiniquais du Tourisme (CMT)"
+    checked: false
+
+  - id: 26-PCE-792
+    person_id: ctm:ECANVIL:Jean-Claude
+    seat: ctm-assemblee:conseiller
+    kind: designation
+    label_fr: Président du conseil d'administration du service territorial d'incendie et de secours (STIS), confirmé
+    competence_tags: ["1"]
+    start_date: 2026-07-03
+    end_date: null
+    replaces: confirms 21-PCE-1018 (désignation, not online)
+    quote: "Monsieur Jean-Claude ECANVIL désigné par l'arrêté n°21-PCE-1018, susvisé, pour assurer la fonction de Président du conseil d'administration du service territorial d'incendie et de secours (STIS), est confirmé dans cette fonction"
+    checked: false
+
+  - id: 24-PCE-1082
+    person_id: ctm:CASANOVA:Sandra
+    seat: ctm-assemblee:conseiller
+    kind: designation
+    label_fr: Représente le Président du Conseil exécutif aux réunions de l'Association des États de la Caraïbe (AEC)
+    competence_tags: []
+    start_date: 2024-11-13
+    end_date: null
+    quote: "Le Président du Conseil Exécutif donne mandat à Madame Sandra CASANOVA, Présidente de la Commission Stratégies logistiques, Politique de la Recherche et de l'Innovation afin de le représenter lors des réunions de l'Association des Etats de la Caraïbe (AEC)"
+    checked: false
+
+  - id: 24-PCE-1081
+    person_id: ctm:TELLE:Patricia
+    seat: ctm-assemblee:vice-president
+    kind: designation
+    label_fr: Représente le Président du Conseil exécutif aux réunions de l'Organisation des États de la Caraïbe orientale (OECO)
+    competence_tags: []
+    start_date: 2024-11-13
+    end_date: null
+    quote: "Le Président du Conseil Exécutif donne mandat à Madame Patricia TELLE, Présidente de la Commission coopération internationale et affaires européennes, afin de le représenter lors des réunions de l'Organisation et aux différents conseils des ministres thématiques"
+    checked: false
+
+  - id: 2025-PAM-05
+    person_id: [ctm:DUVERGER:Jean-Claude, ctm:TELLE:Patricia, ctm:DINAL:David]
+    seat: ctm-assemblee:vice-president
+    kind: interim
+    label_fr: Suppléance du Président de l'Assemblée en cas d'absence ou d'empêchement, dans l'ordre Duverger, Telle, Dinal
+    competence_tags: []
+    start_date: 2025-06-05
+    end_date: null
+    replaces: 2021-PAM-01 du 2 juillet 2021 (abrogé)
+    quote: "En cas d'absence et d'empêchement de Monsieur Lucien SALIBER, Président de l'Assemblée de Martinique, délégation de fonction est donnée à Monsieur Jean-Claude DUVERGER, Vice-Président […]"
+    note: The order cites délibération 25-104-1 du 2 juin 2025 (renouvellement du Bureau, élection des Vice-Présidents) and names three vice-presidents.
+    checked: false
